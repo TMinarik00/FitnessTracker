@@ -1,0 +1,108 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  profile     Profile?
+  trainings   Training[]
+  meals       Meal[]
+  trainingLog TrainingLog[]
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age             Int
+  height          Float    // in cm
+  weight          Float    // in kg
+  gender          String   // 'male', 'female', 'other'
+  fitnessGoal     String   // 'cutting', 'bulking', 'maintaining'
+  trainingType    String   // 'gym', 'calisthenics', 'home'
+  activityLevel   String   // 'sedentary', 'light', 'moderate', 'very_active'
+  experienceLevel String   // 'beginner', 'intermediate', 'advanced'
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Training {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  type        String   // 'push', 'pull', 'legs', 'full_body', 'custom'
+  description String?
+  isPublic    Boolean  @default(false)
+  exercises   ExerciseInTraining[]
+  logs        TrainingLog[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Exercise {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  muscleGroup String   // 'chest', 'back', 'legs', 'shoulders', 'arms', 'core'
+  equipment   String   // 'barbell', 'dumbbell', 'machine', 'bodyweight', 'cable'
+  description String?
+  isCustom    Boolean  @default(false)
+  createdBy   String?  // userId if custom exercise
+  trainings   ExerciseInTraining[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ExerciseInTraining {
+  id         String   @id @default(cuid())
+  trainingId String
+  exerciseId String
+  training   Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  sets       Int
+  reps       Int
+  weight     Float?   // in kg
+  notes      String?
+  order      Int      // for ordering exercises in training
+}
+
+model TrainingLog {
+  id         String   @id @default(cuid())
+  userId     String
+  trainingId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  training   Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+  notes      String?
+  duration   Int?     // in minutes
+  exercises  Json     // Store exercise details at time of completion
+}
+
+model Meal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  calories  Int
+  protein   Int?     // in grams
+  carbs     Int?     // in grams
+  fat       Int?     // in grams
+  photoUrl  String?
+  eatenAt   DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
