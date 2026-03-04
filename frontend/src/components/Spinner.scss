@@ -1,0 +1,46 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.spinner {
+  @include flex-center;
+
+  &__circle {
+    border-radius: 50%;
+    border-style: solid;
+    border-color: $glass-border;
+    border-top-color: $primary;
+    animation: spin 0.75s linear infinite;
+  }
+
+  &--sm .spinner__circle {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+  }
+
+  &--md .spinner__circle {
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+  }
+
+  &--lg .spinner__circle {
+    width: 48px;
+    height: 48px;
+    border-width: 4px;
+  }
+}
+
+.spinner-page {
+  @include flex-center;
+  flex-direction: column;
+  gap: $space-md;
+  height: 100vh;
+  background: $bg-dark;
+
+  &__label {
+    color: $text-muted;
+    font-size: $font-size-sm;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+}

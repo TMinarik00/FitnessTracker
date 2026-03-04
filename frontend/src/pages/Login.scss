@@ -1,0 +1,148 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.auth-page {
+  @include auth-bg;
+  padding: $space-md;
+}
+
+// Ambient orbs
+.auth-page__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.5;
+
+  &--1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(175, 255, 0, 0.12), transparent);
+    top: -100px;
+    left: -100px;
+    animation: floatOrb 8s ease-in-out infinite alternate;
+  }
+
+  &--2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.08), transparent);
+    bottom: -80px;
+    right: -80px;
+    animation: floatOrb 10s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes floatOrb {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 30px) scale(1.1); }
+}
+
+// Auth card
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  background: $bg-card;
+  border: 1px solid $glass-border;
+  border-radius: $radius-xl;
+  padding: $space-xl * 1.5;
+  box-shadow: $shadow-lg, 0 0 0 1px rgba(175, 255, 0, 0.03);
+  @include flex-col;
+  gap: $space-lg;
+
+  @include sm {
+    padding: $space-xl;
+    border-radius: $radius-lg;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: $space-xs;
+  }
+
+  &__logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-sm;
+    background: $primary;
+    color: #000;
+    @include flex-center;
+    box-shadow: 0 0 20px $primary-glow;
+  }
+
+  &__logo-text {
+    font-size: $font-size-xl;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, $text-main, $primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  &__header {
+    @include flex-col;
+    gap: $space-xs;
+  }
+
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: 800;
+    color: $text-main;
+    letter-spacing: -0.04em;
+  }
+
+  &__subtitle {
+    font-size: $font-size-sm;
+    color: $text-muted;
+  }
+
+  &__form {
+    @include flex-col;
+    gap: $space-md;
+  }
+
+  &__footer-text {
+    font-size: $font-size-sm;
+    color: $text-muted;
+    text-align: center;
+  }
+
+  &__link {
+    color: $primary;
+    font-weight: 600;
+    transition: $transition-fast;
+
+    &:hover {
+      color: $primary-light;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Alert banner
+.auth-alert {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  font-weight: 500;
+
+  &--error {
+    background: rgba(255, 68, 68, 0.1);
+    border: 1px solid rgba(255, 68, 68, 0.25);
+    color: lighten(#ff4444, 20%);
+  }
+
+  &--success {
+    background: rgba(175, 255, 0, 0.08);
+    border: 1px solid rgba(175, 255, 0, 0.2);
+    color: $primary;
+  }
+}

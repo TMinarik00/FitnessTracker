@@ -1,0 +1,107 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  z-index: 2000; // Above everything
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-md;
+  overflow-y: auto; // Allow overlay to scroll if modal is too tall
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal {
+  background: $bg-card;
+  border: 1px solid $glass-border;
+  border-radius: $radius-lg;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(175, 255, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - #{$space-xl} * 2);
+  position: relative;
+  margin: auto; // Ensure it centers vertically when scrolling overlay
+  
+  @include md {
+    max-height: calc(100vh - #{$space-md} * 2);
+  }
+
+  &--sm { max-width: 420px; }
+  &--md { max-width: 600px; }
+  &--lg { max-width: 900px; }
+
+  &__header {
+    @include flex-between;
+    padding: $space-lg $space-xl;
+    border-bottom: 1px solid $glass-border;
+    flex-shrink: 0;
+
+    @include md {
+      padding: $space-md $space-lg;
+    }
+  }
+
+  &__title {
+    font-size: $font-size-xl;
+    font-weight: 700;
+    color: $text-main;
+    letter-spacing: -0.02em;
+
+    @include md {
+      font-size: $font-size-lg;
+    }
+  }
+
+  &__close {
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-xs;
+    background: $glass;
+    border: 1px solid $glass-border;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition-fast;
+    flex-shrink: 0;
+
+    &:hover {
+      background: rgba(255, 68, 68, 0.1);
+      border-color: rgba(255, 68, 68, 0.3);
+      color: $danger;
+    }
+  }
+
+  &__body {
+    padding: $space-xl;
+    overflow-y: auto;
+    flex: 1;
+    @include custom-scrollbar;
+
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+
+    @include md {
+      padding: $space-lg;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: $space-lg $space-xl;
+    border-top: 1px solid $glass-border;
+    flex-shrink: 0;
+    gap: $space-sm;
+
+    @include md {
+      padding: $space-md $space-lg;
+    }
+  }
+}

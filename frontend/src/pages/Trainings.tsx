@@ -1,70 +1,41 @@
 // frontend/src/pages/Trainings.tsx
 import React, { useState, useEffect } from 'react';
-import {
-  Container,
-  Paper,
-  Typography,
-  Box,
-  Button,
-  Grid,
-  Card,
-  CardContent,
-  CardActions,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  List,
-  ListItem,
-  ListItemText,
-} from '@mui/material';
-import {
-  Add,
-  Delete,
-  FitnessCenter,
-  CheckCircle,
-  Edit,
-} from '@mui/icons-material';
 import { trainingAPI } from '../services/api';
-import { Training, ExerciseInTraining } from '../types';
+import { Training } from '../types';
 import { format } from 'date-fns';
+import { Container, Grid, PageHeader } from '../components/Grid';
+import { Card, CardContent, CardFooter } from '../components/Card';
+import { Button } from '../components/Button';
+import { Input, Textarea } from '../components/Input';
+import { Modal } from '../components/Modal';
+import { Badge } from '../components/Badge';
+import { Spinner } from '../components/Spinner';
 import TrainingForm from './TrainingForm';
+import './Trainings.scss';
 
 const Trainings: React.FC = () => {
   const [trainings, setTrainings] = useState<Training[]>([]);
   const [loading, setLoading] = useState(true);
-  const [openCreateDialog, setOpenCreateDialog] = useState(false);
-  const [openLogDialog, setOpenLogDialog] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const [selectedTraining, setSelectedTraining] = useState<Training | null>(null);
   const [editingTraining, setEditingTraining] = useState<Training | null>(null);
+  const [logNotes, setLogNotes] = useState('');
+  const [logDuration, setLogDuration] = useState('');
 
-  useEffect(() => {
-    loadTrainings();
-  }, []);
+  useEffect(() => { loadTrainings(); }, []);
 
   const loadTrainings = async () => {
     try {
-      const response = await trainingAPI.getAll();
-      setTrainings(response.data);
-    } catch (error) {
-      console.error('Failed to load trainings:', error);
-    } finally {
-      setLoading(false);
-    }
+      const res = await trainingAPI.getAll();
+      setTrainings(res.data);
+    } catch (e) { console.error(e); }
+    finally { setLoading(false); }
   };
 
-  const handleLogTraining = (training: Training) => {
-    setSelectedTraining(training);
-    setOpenLogDialog(true);
-  };
-
-  const handleCompleteLog = async (notes?: string, duration?: number) => {
+  const handleLog = async () => {
     if (!selectedTraining) return;
-
     try {
-      // Capture exercise details at the time of logging
       const exerciseDetails = selectedTraining.exercises.map(ex => ({
         exerciseId: ex.exerciseId,
         name: ex.exercise.name,
@@ -72,197 +43,174 @@ const Trainings: React.FC = () => {
         reps: ex.reps,
         weight: ex.weight,
       }));
-
       await trainingAPI.log({
         trainingId: selectedTraining.id,
-        notes,
-        duration,
+        notes: logNotes,
+        duration: parseInt(logDuration) || undefined,
         exercises: exerciseDetails,
       });
-
-      alert('Training logged successfully!');
-      setOpenLogDialog(false);
+      alert('Training logged! 💪');
+      setLogOpen(false);
       setSelectedTraining(null);
-    } catch (error) {
-      console.error('Failed to log training:', error);
-      alert('Failed to log training');
-    }
+      setLogNotes('');
+      setLogDuration('');
+    } catch { alert('Failed to log training'); }
   };
 
-  const handleDeleteTraining = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this training?')) {
-      try {
-        await trainingAPI.delete(id);
-        setTrainings(trainings.filter(t => t.id !== id));
-      } catch (error) {
-        console.error('Failed to delete training:', error);
-        alert('Failed to delete training');
-      }
-    }
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this training?')) return;
+    try {
+      await trainingAPI.delete(id);
+      setTrainings(t => t.filter(x => x.id !== id));
+    } catch { alert('Failed to delete training'); }
   };
 
-  const handleEditTraining = (training: Training) => {
-    setEditingTraining(training);
-    setOpenCreateDialog(true);
+  const typeLabel = (type: string) => type.replace('_', ' ').toUpperCase();
+
+  const getTypeBadge = (type: string) => {
+    const map: Record<string, 'primary' | 'secondary' | 'warning' | 'muted'> = {
+      push: 'primary', pull: 'secondary', legs: 'warning', full_body: 'muted', custom: 'muted',
+    };
+    return (map[type] || 'muted') as 'primary' | 'secondary' | 'warning' | 'muted';
   };
 
-  const handleCloseCreateDialog = () => {
-    setOpenCreateDialog(false);
-    setEditingTraining(null);
-  };
-
-  if (loading) {
-    return (
-      <Container>
-        <Typography>Loading trainings...</Typography>
-      </Container>
-    );
-  }
+  if (loading) return <Spinner fullPage label="Loading trainings..." />;
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 2, mb: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-        <Typography variant="h4">Trainings</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setOpenCreateDialog(true)}
-        >
-          Create Training
-        </Button>
-      </Box>
+    <Container className="trainings-page animate-in">
+      <PageHeader
+        title="Trainings"
+        subtitle="Build and track your workout plans"
+        actions={
+          <Button onClick={() => setCreateOpen(true)} startIcon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          }>
+            New Training
+          </Button>
+        }
+      />
 
       {trainings.length === 0 ? (
-        <Paper sx={{ p: 3, textAlign: 'center' }}>
-          <FitnessCenter sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
-          <Typography variant="h6" gutterBottom>
-            No trainings yet
-          </Typography>
-          <Typography color="text.secondary" paragraph>
-            Create your first training plan to get started with your fitness journey.
-          </Typography>
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => setOpenCreateDialog(true)}
-          >
-            Create Your First Training
-          </Button>
-        </Paper>
+        <div className="trainings-page__empty">
+          <div className="trainings-page__empty-icon">🏋️</div>
+          <h3>No training plans yet</h3>
+          <p>Create your first training plan to start tracking your workouts.</p>
+          <Button onClick={() => setCreateOpen(true)}>Create Your First Training</Button>
+        </div>
       ) : (
-        <Grid container spacing={3}>
-          {trainings.map((training) => (
-            <Grid size={{ xs: 12, sm: 12, md: 6 }} key={training.id}>
-              <Card
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'transform 0.2s',
-                  '&:hover': { transform: 'scale(1.02)' }
-                }}
-              >
-                <CardContent sx={{ flexGrow: 1 }}>
-                  <Typography variant="h6" gutterBottom>
-                    {training.name}
-                  </Typography>
-                  <Typography color="text.secondary" gutterBottom>
-                    Type: {training.type.replace('_', ' ').toUpperCase()}
-                  </Typography>
-                  {training.description && (
-                    <Typography paragraph>
-                      {training.description}
-                    </Typography>
-                  )}
+        <Grid cols={2}>
+          {trainings.map(training => (
+            <Card key={training.id} className="training-card">
+              <div className="training-card__header">
+                <div className="training-card__title-row">
+                  <h3 className="training-card__name">{training.name}</h3>
+                  <Badge variant={getTypeBadge(training.type)}>{typeLabel(training.type)}</Badge>
+                </div>
+                {training.description && (
+                  <p className="training-card__desc">{training.description}</p>
+                )}
+              </div>
 
-                  <Typography variant="subtitle2" gutterBottom>
-                    Exercises:
-                  </Typography>
-                  <List dense>
-                    {training.exercises.map((ex) => (
-                      <ListItem key={ex.id}>
-                        <ListItemText
-                          primary={ex.exercise.name}
-                          secondary={`${ex.sets} sets × ${ex.reps} reps${ex.weight ? ` @ ${ex.weight}kg` : ''}`}
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </CardContent>
-                <CardActions>
+              {/* Exercise list */}
+              <div className="training-card__exercises">
+                <div className="training-card__exercises-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4" />
+                  </svg>
+                  Exercises ({training.exercises.length})
+                </div>
+                {training.exercises.slice(0, 4).map(ex => (
+                  <div key={ex.id} className="training-card__exercise-item">
+                    <div className="training-card__exercise-name">{ex.exercise.name}</div>
+                    <div className="training-card__exercise-detail">
+                      {ex.sets}×{ex.reps}{ex.weight ? ` @ ${ex.weight}kg` : ''}
+                    </div>
+                  </div>
+                ))}
+                {training.exercises.length > 4 && (
+                  <div className="training-card__exercise-more">+{training.exercises.length - 4} more exercises</div>
+                )}
+              </div>
+
+              <CardFooter>
+                <div className="training-card__footer-actions">
                   <Button
-                    size="small"
-                    startIcon={<CheckCircle />}
-                    onClick={() => handleLogTraining(training)}
+                    size="sm"
+                    onClick={() => { setSelectedTraining(training); setLogOpen(true); }}
+                    startIcon={
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    }
                   >
-                    Log Completion
+                    Log
                   </Button>
-                  <Button size="small" startIcon={<Edit />} onClick={() => handleEditTraining(training)}>
-                    Edit
-                  </Button>
-                  <IconButton
-                    size="small"
-                    onClick={() => handleDeleteTraining(training.id)}
-                    sx={{ ml: 'auto' }}
-                  >
-                    <Delete />
-                  </IconButton>
-                </CardActions>
-              </Card>
-            </Grid>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <Button variant="secondary" size="sm" onClick={() => { setEditingTraining(training); setCreateOpen(true); }} startIcon={
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    }>Edit</Button>
+                    <Button variant="danger" size="sm" onClick={() => handleDelete(training.id)} startIcon={
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      </svg>
+                    }>Delete</Button>
+                  </div>
+                </div>
+              </CardFooter>
+            </Card>
           ))}
         </Grid>
       )}
 
-      {/* Log Training Dialog */}
-      <Dialog open={openLogDialog} onClose={() => setOpenLogDialog(false)}>
-        <DialogTitle>Log Training Completion</DialogTitle>
-        <DialogContent>
-          {selectedTraining && (
-            <Box>
-              <Typography variant="h6" gutterBottom>
-                {selectedTraining.name}
-              </Typography>
-              <TextField
-                fullWidth
-                label="Notes (Optional)"
-                multiline
-                rows={3}
-                margin="normal"
-                id="notes"
-              />
-              <TextField
-                fullWidth
-                label="Duration (minutes)"
-                type="number"
-                margin="normal"
-                id="duration"
-              />
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenLogDialog(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              const notes = (document.getElementById('notes') as HTMLInputElement)?.value;
-              const duration = parseInt((document.getElementById('duration') as HTMLInputElement)?.value || '0');
-              handleCompleteLog(notes, duration);
-            }}
-          >
-            Log Completion
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {/* Log completion modal */}
+      <Modal
+        open={logOpen}
+        onClose={() => { setLogOpen(false); setSelectedTraining(null); setLogNotes(''); setLogDuration(''); }}
+        title={`Log: ${selectedTraining?.name}`}
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setLogOpen(false)}>Cancel</Button>
+            <Button onClick={handleLog}>Log Completion 💪</Button>
+          </>
+        }
+      >
+        {selectedTraining && (
+          <>
+            <div className="trainings-page__log-exercises">
+              {selectedTraining.exercises.map(ex => (
+                <div key={ex.id} className="trainings-page__log-ex">
+                  <span className="trainings-page__log-ex-name">{ex.exercise.name}</span>
+                  <span className="trainings-page__log-ex-detail">{ex.sets}×{ex.reps}{ex.weight ? ` @ ${ex.weight}kg` : ''}</span>
+                </div>
+              ))}
+            </div>
+            <Input
+              label="Duration (minutes)"
+              type="number"
+              placeholder="45"
+              value={logDuration}
+              onChange={e => setLogDuration(e.target.value)}
+            />
+            <Textarea
+              label="Notes (optional)"
+              placeholder="How did it go? PRs, observations..."
+              value={logNotes}
+              onChange={e => setLogNotes(e.target.value)}
+            />
+          </>
+        )}
+      </Modal>
 
+      {/* Create / Edit training form */}
       <TrainingForm
-        open={openCreateDialog}
-        onClose={handleCloseCreateDialog}
-        onSuccess={() => {
-          loadTrainings();
-          handleCloseCreateDialog();
-        }}
+        open={createOpen}
+        onClose={() => { setCreateOpen(false); setEditingTraining(null); }}
+        onSuccess={() => { loadTrainings(); setCreateOpen(false); setEditingTraining(null); }}
         training={editingTraining}
       />
     </Container>

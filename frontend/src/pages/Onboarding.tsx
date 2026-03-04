@@ -1,22 +1,14 @@
-import React, { useEffect } from 'react';
+// frontend/src/pages/Onboarding.tsx
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import {
-  Container,
-  Paper,
-  TextField,
-  Button,
-  Typography,
-  Box,
-  MenuItem,
-  Stepper,
-  Step,
-  StepLabel,
-  Alert,
-} from '@mui/material';
 import { profileAPI } from '../services/api';
+import { Input } from '../components/Input';
+import { Select } from '../components/Input';
+import { Button } from '../components/Button';
+import './Onboarding.scss';
 
 const profileSchema = z.object({
   age: z.number().min(13).max(100),
@@ -31,7 +23,11 @@ const profileSchema = z.object({
 
 type ProfileForm = z.infer<typeof profileSchema>;
 
-const steps = ['Personal Info', 'Fitness Goals', 'Training Preferences'];
+const steps = [
+  { label: 'Personal Info', icon: '👤' },
+  { label: 'Fitness Goals', icon: '🎯' },
+  { label: 'Training Style', icon: '💪' },
+];
 
 const Onboarding: React.FC = () => {
   const [activeStep, setActiveStep] = React.useState(0);
@@ -42,25 +38,7 @@ const Onboarding: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    watch,
-  } = useForm<ProfileForm>({
-    resolver: zodResolver(profileSchema),
-  });
-
-  useEffect(() => {
-    // Check if profile already exists
-    profileAPI.get().catch(() => {
-      // Profile doesn't exist, continue onboarding
-    });
-  }, []);
-
-  const handleNext = () => {
-    setActiveStep((prev) => prev + 1);
-  };
-
-  const handleBack = () => {
-    setActiveStep((prev) => prev - 1);
-  };
+  } = useForm<ProfileForm>({ resolver: zodResolver(profileSchema) });
 
   const onSubmit = async (data: ProfileForm) => {
     try {
@@ -72,115 +50,115 @@ const Onboarding: React.FC = () => {
     }
   };
 
-  const renderStepContent = (step: number) => {
+  const renderStep = (step: number) => {
     switch (step) {
       case 0:
         return (
-          <>
-            <TextField
-              fullWidth
+          <div className="onboarding__fields">
+            <Input
               label="Age"
               type="number"
+              placeholder="25"
+              error={errors.age?.message as string}
               {...register('age', { valueAsNumber: true })}
-              error={!!errors.age}
-              helperText={errors.age?.message as React.ReactNode}
-              margin="normal"
             />
-            <TextField
-              fullWidth
-              label="Height (cm)"
-              type="number"
-              {...register('height', { valueAsNumber: true })}
-              error={!!errors.height}
-              helperText={errors.height?.message as React.ReactNode}
-              margin="normal"
-            />
-            <TextField
-              fullWidth
-              label="Weight (kg)"
-              type="number"
-              {...register('weight', { valueAsNumber: true })}
-              error={!!errors.weight}
-              helperText={errors.weight?.message as React.ReactNode}
-              margin="normal"
-            />
-            <TextField
-              select
-              fullWidth
+            <div className="onboarding__row">
+              <Input
+                label="Height (cm)"
+                type="number"
+                placeholder="175"
+                error={errors.height?.message as string}
+                {...register('height', { valueAsNumber: true })}
+              />
+              <Input
+                label="Weight (kg)"
+                type="number"
+                placeholder="75"
+                error={errors.weight?.message as string}
+                {...register('weight', { valueAsNumber: true })}
+              />
+            </div>
+            <Select
               label="Gender"
+              error={errors.gender?.message as string}
+              options={[
+                { value: 'male', label: 'Male' },
+                { value: 'female', label: 'Female' },
+                { value: 'other', label: 'Other' },
+              ]}
+              placeholder="Select gender"
               {...register('gender')}
-              error={!!errors.gender}
-              helperText={errors.gender?.message as React.ReactNode}
-              margin="normal"
-            >
-              <MenuItem value="male">Male</MenuItem>
-              <MenuItem value="female">Female</MenuItem>
-              <MenuItem value="other">Other</MenuItem>
-            </TextField>
-          </>
+            />
+          </div>
         );
       case 1:
         return (
-          <>
-            <TextField
-              select
-              fullWidth
-              label="Fitness Goal"
-              {...register('fitnessGoal')}
-              error={!!errors.fitnessGoal}
-              helperText={errors.fitnessGoal?.message as React.ReactNode}
-              margin="normal"
-            >
-              <MenuItem value="cutting">Shredding/Cutting</MenuItem>
-              <MenuItem value="bulking">Bulking</MenuItem>
-              <MenuItem value="maintaining">Maintaining</MenuItem>
-            </TextField>
-            <TextField
-              select
-              fullWidth
+          <div className="onboarding__fields">
+            <p className="onboarding__step-desc">What's your primary fitness goal?</p>
+            <div className="onboarding__goal-grid">
+              {[
+                { value: 'cutting', label: 'Cut 🔥', desc: 'Lose fat & get lean' },
+                { value: 'bulking', label: 'Bulk 💪', desc: 'Build muscle & mass' },
+                { value: 'maintaining', label: 'Maintain ⚖️', desc: 'Stay in great shape' },
+              ].map(goal => (
+                <label key={goal.value} className="onboarding__goal-card">
+                  <input type="radio" value={goal.value} {...register('fitnessGoal')} className="onboarding__goal-radio" />
+                  <div className="onboarding__goal-content">
+                    <div className="onboarding__goal-label">{goal.label}</div>
+                    <div className="onboarding__goal-desc">{goal.desc}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+            {errors.fitnessGoal && <span className="onboarding__error">{errors.fitnessGoal.message as string}</span>}
+
+            <Select
               label="Experience Level"
+              error={errors.experienceLevel?.message as string}
+              options={[
+                { value: 'beginner', label: 'Beginner (< 1 year)' },
+                { value: 'intermediate', label: 'Intermediate (1–3 years)' },
+                { value: 'advanced', label: 'Advanced (3+ years)' },
+              ]}
+              placeholder="Select your level"
               {...register('experienceLevel')}
-              error={!!errors.experienceLevel}
-              helperText={errors.experienceLevel?.message as React.ReactNode}
-              margin="normal"
-            >
-              <MenuItem value="beginner">Beginner</MenuItem>
-              <MenuItem value="intermediate">Intermediate</MenuItem>
-              <MenuItem value="advanced">Advanced</MenuItem>
-            </TextField>
-          </>
+            />
+          </div>
         );
       case 2:
         return (
-          <>
-            <TextField
-              select
-              fullWidth
-              label="Training Type"
-              {...register('trainingType')}
-              error={!!errors.trainingType}
-              helperText={errors.trainingType?.message as React.ReactNode}
-              margin="normal"
-            >
-              <MenuItem value="gym">Gym</MenuItem>
-              <MenuItem value="calisthenics">Calisthenics</MenuItem>
-              <MenuItem value="home">Home Workouts</MenuItem>
-            </TextField>
-            <TextField
-              select
-              fullWidth
+          <div className="onboarding__fields">
+            <p className="onboarding__step-desc">How do you prefer to train?</p>
+            <div className="onboarding__goal-grid">
+              {[
+                { value: 'gym', label: 'Gym 🏋️', desc: 'Weights & machines' },
+                { value: 'calisthenics', label: 'Calisthenics 🤸', desc: 'Bodyweight training' },
+                { value: 'home', label: 'Home 🏠', desc: 'Home workouts' },
+              ].map(opt => (
+                <label key={opt.value} className="onboarding__goal-card">
+                  <input type="radio" value={opt.value} {...register('trainingType')} className="onboarding__goal-radio" />
+                  <div className="onboarding__goal-content">
+                    <div className="onboarding__goal-label">{opt.label}</div>
+                    <div className="onboarding__goal-desc">{opt.desc}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+            {errors.trainingType && <span className="onboarding__error">{errors.trainingType.message as string}</span>}
+
+            <Select
               label="Activity Level"
+              error={errors.activityLevel?.message as string}
+              options={[
+                { value: 'sedentary', label: 'Sedentary – little or no exercise' },
+                { value: 'light', label: 'Light – 1–3 days/week' },
+                { value: 'moderate', label: 'Moderate – 3–5 days/week' },
+                { value: 'very_active', label: 'Very Active – 6–7 days/week' },
+              ]}
+              placeholder="Select activity level"
               {...register('activityLevel')}
-              error={!!errors.activityLevel}
-              helperText={errors.activityLevel?.message as React.ReactNode}
-              margin="normal"
-            >
-              <MenuItem value="sedentary">Sedentary (little or no exercise)</MenuItem>
-              <MenuItem value="light">Light (exercise 1-3 times/week)</MenuItem>
-              <MenuItem value="moderate">Moderate (exercise 3-5 times/week)</MenuItem>
-              <MenuItem value="very_active">Very Active (exercise 6-7 times/week)</MenuItem>
-            </TextField>
-          </>
+            />
+          </div>
         );
       default:
         return null;
@@ -188,59 +166,73 @@ const Onboarding: React.FC = () => {
   };
 
   return (
-    <Container maxWidth="md">
-      <Box sx={{ mt: 4 }}>
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Typography variant="h4" component="h1" gutterBottom align="center">
-            Complete Your Profile
-          </Typography>
-          <Typography variant="body1" gutterBottom align="center" color="text.secondary">
-            Help us personalize your fitness journey
-          </Typography>
+    <div className="onboarding-page">
+      <div className="auth-page__orb auth-page__orb--1" />
+      <div className="auth-page__orb auth-page__orb--2" />
 
-          <Stepper activeStep={activeStep} sx={{ mt: 4, mb: 4 }}>
-            {steps.map((label) => (
-              <Step key={label}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
+      <div className="onboarding-card animate-in">
+        {/* Header */}
+        <div className="onboarding-card__header">
+          <div className="auth-card__logo">
+            <div className="auth-card__logo-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4" />
+              </svg>
+            </div>
+            <span className="auth-card__logo-text">FitTrack</span>
+          </div>
+          <h1 className="auth-card__title">Set Up Your Profile</h1>
+          <p className="auth-card__subtitle">Help us personalize your fitness experience</p>
+        </div>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
+        {/* Stepper */}
+        <div className="onboarding__stepper">
+          {steps.map((step, i) => (
+            <div
+              key={step.label}
+              className={`onboarding__step ${i === activeStep ? 'onboarding__step--active' : ''} ${i < activeStep ? 'onboarding__step--done' : ''}`}
+            >
+              <div className="onboarding__step-dot">
+                {i < activeStep ? '✓' : i + 1}
+              </div>
+              <span className="onboarding__step-label">{step.label}</span>
+            </div>
+          ))}
+        </div>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            {renderStepContent(activeStep)}
+        {error && (
+          <div className="auth-alert auth-alert--error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /></svg>
+            {error}
+          </div>
+        )}
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
-              <Button
-                onClick={handleBack}
-                disabled={activeStep === 0}
-              >
-                Back
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {renderStep(activeStep)}
+
+          <div className="onboarding__nav">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setActiveStep(p => p - 1)}
+              disabled={activeStep === 0}
+            >
+              ← Back
+            </Button>
+
+            {activeStep < steps.length - 1 ? (
+              <Button type="button" onClick={() => setActiveStep(p => p + 1)}>
+                Next →
               </Button>
-
-              {activeStep < steps.length - 1 ? (
-                <Button onClick={handleNext} variant="contained">
-                  Next
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Saving...' : 'Complete Profile'}
-                </Button>
-              )}
-            </Box>
-          </form>
-        </Paper>
-      </Box>
-    </Container>
+            ) : (
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Saving...' : 'Complete Setup 🚀'}
+              </Button>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 

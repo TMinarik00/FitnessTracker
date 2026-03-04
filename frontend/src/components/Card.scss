@@ -1,0 +1,90 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ─── Card ────────────────────────────────────────────────────────────
+.card {
+  @include glass-card;
+  padding: $space-lg;
+  height: 100%;
+  @include flex-col;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: $glass;
+    opacity: 0;
+    transition: $transition;
+    pointer-events: none;
+  }
+
+  &:hover {
+    @include glass-card-hover;
+
+    &::before { opacity: 1; }
+  }
+
+  // Stat card variant
+  &--stat {
+    .card__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: $radius-sm;
+      @include flex-center;
+      margin-bottom: $space-md;
+      font-size: 1.25rem;
+
+      &--primary {
+        background: rgba(175, 255, 0, 0.12);
+        color: $primary;
+        border: 1px solid rgba(175, 255, 0, 0.2);
+      }
+      &--secondary {
+        background: rgba(0, 229, 255, 0.12);
+        color: $secondary;
+        border: 1px solid rgba(0, 229, 255, 0.2);
+      }
+      &--muted {
+        background: $glass;
+        color: $text-muted;
+        border: 1px solid $glass-border;
+      }
+    }
+
+    .card__stat {
+      font-size: $font-size-4xl;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: $primary;
+      line-height: 1;
+    }
+
+    .card__label {
+      font-size: $font-size-sm;
+      color: $text-muted;
+      margin-top: $space-xs;
+    }
+  }
+
+  // Glow variant  
+  &--glow {
+    border-color: rgba(175, 255, 0, 0.2);
+    box-shadow: $shadow, 0 0 30px rgba(175, 255, 0, 0.05);
+  }
+
+  &-header {
+    margin-bottom: $space-md;
+  }
+
+  &-content {
+    flex-grow: 1;
+  }
+
+  &-footer {
+    margin-top: $space-md;
+    padding-top: $space-md;
+    border-top: 1px solid $glass-border;
+  }
+}

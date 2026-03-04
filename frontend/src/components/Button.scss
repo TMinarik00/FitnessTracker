@@ -1,0 +1,136 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  padding: 0.75rem 1.5rem;
+  border-radius: $radius-sm;
+  font-weight: 600;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: $transition;
+  border: none;
+  text-decoration: none;
+  font-family: $font-base;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  &:active::after { opacity: 0.06; }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  // Icon
+  &__icon {
+    display: flex;
+    align-items: center;
+    font-size: 1.1em;
+    flex-shrink: 0;
+  }
+
+  // ─── Variants ───────────────────────────────────────────────────
+  &--primary {
+    background: $primary;
+    color: #000;
+    box-shadow: 0 4px 14px rgba(175, 255, 0, 0.25);
+
+    &:hover {
+      background: $primary-light;
+      box-shadow: 0 6px 24px rgba(175, 255, 0, 0.45);
+      transform: translateY(-1px);
+    }
+
+    &:active { transform: translateY(0); }
+  }
+
+  &--secondary {
+    background: $glass;
+    color: $text-main;
+    border: 1.5px solid $glass-border;
+
+    &:hover {
+      background: $glass-hover;
+      border-color: $glass-border-hover;
+      transform: translateY(-1px);
+    }
+  }
+
+  &--danger {
+    background: rgba(255, 68, 68, 0.12);
+    color: $danger;
+    border: 1.5px solid rgba(255, 68, 68, 0.2);
+
+    &:hover {
+      background: rgba(255, 68, 68, 0.2);
+      border-color: rgba(255, 68, 68, 0.4);
+      transform: translateY(-1px);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: $text-muted;
+    border: none;
+    padding: 0.5rem;
+    border-radius: $radius-sm;
+
+    &:hover {
+      background: $glass;
+      color: $text-main;
+    }
+  }
+
+  // ─── Sizes ──────────────────────────────────────────────────────
+  &--sm {
+    padding: 0.5rem 1rem;
+    font-size: $font-size-xs;
+    border-radius: $radius-xs;
+  }
+
+  &--lg {
+    padding: 1rem 2rem;
+    font-size: $font-size-base;
+    border-radius: $radius;
+  }
+
+  &--full { width: 100%; }
+
+  // ─── Icon-only ─────────────────────────────────────────────────
+  &--icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: $radius-sm;
+    background: $glass;
+    border: 1px solid $glass-border;
+    color: $text-muted;
+
+    &:hover {
+      background: $glass-hover;
+      color: $text-main;
+    }
+
+    &--danger:hover {
+      background: rgba(255, 68, 68, 0.12);
+      border-color: rgba(255, 68, 68, 0.3);
+      color: $danger;
+    }
+  }
+}

@@ -1,0 +1,118 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  &__label {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $text-muted;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  &__wrap {
+    position: relative;
+
+    &--icon .field__input {
+      padding-left: 2.75rem;
+    }
+  }
+
+  &__icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $text-dim;
+    @include flex-center;
+    pointer-events: none;
+    font-size: 1rem;
+    transition: $transition;
+  }
+
+  &__input {
+    @include input-base;
+    line-height: 1.5; // Ensure consistent height
+
+    &--error {
+      border-color: $danger !important;
+      box-shadow: 0 0 0 3px rgba(255, 68, 68, 0.08) !important;
+    }
+
+    &:focus ~ .field__icon,
+    &:focus + .field__icon {
+      color: $primary;
+    }
+  }
+
+  &__textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+  }
+
+  // Custom select
+  &__select-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  &__select {
+    @include input-base;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 3rem; // More space for the arrow
+    line-height: 1.5;
+
+    option {
+      background: $bg-card;
+      color: $text-main;
+      padding: $space-sm;
+    }
+  }
+
+  &__select-arrow {
+    position: absolute;
+    right: 1.25rem; // Matched with input base padding-left approximately
+    top: 50%;
+    transform: translateY(-50%);
+    color: $text-dim;
+    pointer-events: none;
+    @include flex-center;
+    transition: $transition;
+    opacity: 0.7;
+  }
+
+  &__error {
+    font-size: $font-size-xs;
+    color: $danger;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    &::before {
+      content: '!';
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: $danger;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+  }
+
+  &__hint {
+    font-size: $font-size-xs;
+    color: $text-dim;
+  }
+}

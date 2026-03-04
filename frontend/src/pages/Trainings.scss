@@ -1,0 +1,138 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.trainings-page {
+  padding-top: $space-xl;
+  padding-bottom: $space-2xl;
+
+  &__empty {
+    @include flex-col;
+    align-items: center;
+    justify-content: center;
+    gap: $space-lg;
+    padding: 5rem $space-md;
+    text-align: center;
+
+    h3 {
+      font-size: $font-size-xl;
+      font-weight: 700;
+      color: $text-main;
+    }
+    p { color: $text-muted; }
+  }
+
+  &__empty-icon {
+    font-size: 3rem;
+    opacity: 0.4;
+  }
+
+  &__log-exercises {
+    background: $glass;
+    border: 1px solid $glass-border;
+    border-radius: $radius-sm;
+    padding: $space-md;
+    @include flex-col;
+    gap: $space-sm;
+  }
+
+  &__log-ex {
+    @include flex-between;
+    font-size: $font-size-sm;
+  }
+
+  &__log-ex-name {
+    color: $text-main;
+    font-weight: 500;
+  }
+
+  &__log-ex-detail {
+    color: $text-muted;
+    font-size: $font-size-xs;
+  }
+}
+
+// Training card
+.training-card {
+  &__header {
+    margin-bottom: $space-md;
+  }
+
+  &__title-row {
+    @include flex-between;
+    gap: $space-sm;
+    margin-bottom: $space-xs;
+    flex-wrap: wrap;
+  }
+
+  &__name {
+    font-size: $font-size-lg;
+    font-weight: 700;
+    color: $text-main;
+    letter-spacing: -0.02em;
+  }
+
+  &__desc {
+    font-size: $font-size-sm;
+    color: $text-muted;
+    line-height: 1.5;
+  }
+
+  &__exercises {
+    @include flex-col;
+    gap: $space-xs;
+    padding: $space-sm $space-md;
+    background: $glass;
+    border-radius: $radius-sm;
+    border: 1px solid $glass-border;
+    margin-bottom: $space-md;
+    flex: 1;
+  }
+
+  &__exercises-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: $text-dim;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    padding-bottom: $space-xs;
+    border-bottom: 1px solid $glass-border;
+    margin-bottom: $space-xs;
+    color: $text-muted;
+  }
+
+  &__exercise-item {
+    @include flex-between;
+    padding: $space-xs 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+
+    &:last-child { border-bottom: none; }
+  }
+
+  &__exercise-name {
+    font-size: $font-size-sm;
+    color: $text-main;
+    font-weight: 500;
+  }
+
+  &__exercise-detail {
+    font-size: $font-size-xs;
+    color: $primary;
+    font-weight: 600;
+  }
+
+  &__exercise-more {
+    font-size: $font-size-xs;
+    color: $text-dim;
+    text-align: center;
+    padding-top: $space-xs;
+  }
+
+  &__footer-actions {
+    @include flex-between;
+    width: 100%;
+    gap: $space-sm;
+  }
+}

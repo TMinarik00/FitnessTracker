@@ -1,21 +1,11 @@
-// frontend/src/components/TrainingForm.tsx
 import React, { useState, useEffect } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Button,
-  Box,
-  IconButton,
-  MenuItem,
-  Typography,
-  Autocomplete,
-} from '@mui/material';
-import { Add, Delete } from '@mui/icons-material';
 import { exerciseAPI, trainingAPI } from '../services/api';
 import { Exercise } from '../types';
+import { Modal } from '../components/Modal';
+import { Button } from '../components/Button';
+import { Input, Select, Textarea } from '../components/Input';
+import toast from 'react-hot-toast';
+import './TrainingForm.scss';
 
 interface TrainingFormProps {
   open: boolean;
@@ -23,6 +13,14 @@ interface TrainingFormProps {
   onSuccess: () => void;
   training?: any | null;
 }
+
+const trainingTypeOptions = [
+  { value: 'push', label: 'Push' },
+  { value: 'pull', label: 'Pull' },
+  { value: 'legs', label: 'Legs' },
+  { value: 'full_body', label: 'Full Body' },
+  { value: 'custom', label: 'Custom' },
+];
 
 const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, training }) => {
   const [name, setName] = useState('');
@@ -64,7 +62,7 @@ const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, t
   const loadExercises = async () => {
     try {
       const response = await exerciseAPI.getAll();
-      setAllExercises(response.data.exercises);
+      setAllExercises(response.data.exercises || []);
     } catch (error) {
       console.error('Failed to load exercises:', error);
     }
@@ -86,7 +84,13 @@ const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, t
 
   const handleSubmit = async () => {
     if (!name.trim() || exercises.length === 0) {
-      alert('Please fill in all required fields');
+      toast.error('Please name the training and add at least one exercise.');
+      return;
+    }
+
+    // Check if any exercise has no ID
+    if (exercises.some(ex => !ex.exerciseId)) {
+      toast.error('Please select an exercise for all entries.');
       return;
     }
 
@@ -99,6 +103,7 @@ const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, t
           description,
           exercises,
         });
+        toast.success('Training updated successfully');
       } else {
         await trainingAPI.create({
           name,
@@ -106,13 +111,14 @@ const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, t
           description,
           exercises,
         });
+        toast.success('Training created successfully');
       }
       onSuccess();
       onClose();
       resetForm();
     } catch (error) {
       console.error('Failed to save training:', error);
-      alert('Failed to save training');
+      toast.error('Failed to save training');
     } finally {
       setLoading(false);
     }
@@ -125,109 +131,134 @@ const TrainingForm: React.FC<TrainingFormProps> = ({ open, onClose, onSuccess, t
     setExercises([]);
   };
 
+  const exerciseOptions = allExercises.map(ex => ({
+    value: ex.id,
+    label: ex.name,
+  }));
+
+  const modalFooter = (
+    <div className="training-form__actions">
+      <Button variant="ghost" onClick={onClose}>
+        Cancel
+      </Button>
+      <Button
+        onClick={handleSubmit}
+        disabled={loading}
+      >
+        {loading ? (training ? 'Saving...' : 'Creating...') : (training ? 'Update Training' : 'Create Training')}
+      </Button>
+    </div>
+  );
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{training ? 'Edit Training' : 'Create New Training'}</DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-          <TextField
-            label="Training Name"
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={training ? 'Edit Training' : 'New Plan'}
+      size="lg"
+      footer={modalFooter}
+    >
+      <div className="training-form">
+        <section className="training-form__section">
+          <Input
+            label="Plan Name"
+            placeholder="e.g. Master Upper Body"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            fullWidth
             required
           />
 
-          <TextField
-            select
-            label="Training Type"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            fullWidth
-          >
-            <MenuItem value="push">Push</MenuItem>
-            <MenuItem value="pull">Pull</MenuItem>
-            <MenuItem value="legs">Legs</MenuItem>
-            <MenuItem value="full_body">Full Body</MenuItem>
-            <MenuItem value="custom">Custom</MenuItem>
-          </TextField>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem' }}>
+            <Select
+              label="Type"
+              options={trainingTypeOptions}
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              placeholder="Select Type"
+            />
+            <Input
+              label="Quick Notes"
+              placeholder="Optional description..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+        </section>
 
-          <TextField
-            label="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            fullWidth
-            multiline
-            rows={2}
-          />
+        <section className="training-form__section">
+          <h3 className="training-form__section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4" />
+            </svg>
+            Exercises
+          </h3>
 
-          <Box>
-            <Typography variant="h6" gutterBottom>
-              Exercises
-            </Typography>
-
+          <div className="training-form__exercises">
             {exercises.map((exercise, index) => (
-              <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-                <Autocomplete
-                  options={allExercises}
-                  getOptionLabel={(option) => option.name}
-                  value={allExercises.find(e => e.id === exercise.exerciseId) || null}
-                  onChange={(_, newValue) => {
-                    handleExerciseChange(index, 'exerciseId', newValue?.id || '');
-                  }}
-                  renderInput={(params) => (
-                    <TextField {...params} label="Exercise" fullWidth />
-                  )}
-                  sx={{ flex: 2 }}
+              <div key={index} className="training-form__exercise-row">
+                <Select
+                  label="Exercise"
+                  options={exerciseOptions}
+                  value={exercise.exerciseId}
+                  onChange={(e) => handleExerciseChange(index, 'exerciseId', e.target.value)}
+                  placeholder="Selection..."
                 />
 
-                <TextField
+                <Input
                   label="Sets"
                   type="number"
+                  min="1"
                   value={exercise.sets}
                   onChange={(e) => handleExerciseChange(index, 'sets', parseInt(e.target.value))}
-                  sx={{ flex: 1 }}
                 />
 
-                <TextField
+                <Input
                   label="Reps"
                   type="number"
+                  min="1"
                   value={exercise.reps}
                   onChange={(e) => handleExerciseChange(index, 'reps', parseInt(e.target.value))}
-                  sx={{ flex: 1 }}
                 />
 
-                <TextField
+                <Input
                   label="Weight (kg)"
                   type="number"
+                  min="0"
+                  step="0.5"
                   value={exercise.weight || ''}
                   onChange={(e) => handleExerciseChange(index, 'weight', parseFloat(e.target.value))}
-                  sx={{ flex: 1 }}
                 />
 
-                <IconButton onClick={() => handleRemoveExercise(index)} color="error">
-                  <Delete />
-                </IconButton>
-              </Box>
+                <button
+                  className="training-form__remove-btn"
+                  onClick={() => handleRemoveExercise(index)}
+                  title="Remove exercise"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
+                  </svg>
+                </button>
+              </div>
             ))}
+          </div>
 
-            <Button
-              startIcon={<Add />}
-              onClick={handleAddExercise}
-              variant="outlined"
-            >
-              Add Exercise
-            </Button>
-          </Box>
-        </Box>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button onClick={handleSubmit} variant="contained" disabled={loading}>
-          {loading ? (training ? 'Updating...' : 'Creating...') : (training ? 'Update Training' : 'Create Training')}
-        </Button>
-      </DialogActions>
-    </Dialog>
+          <Button
+            className="training-form__add-exercise"
+            variant="ghost"
+            fullWidth
+            onClick={handleAddExercise}
+            startIcon={
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            }
+          >
+            Add Another Exercise
+          </Button>
+        </section>
+      </div>
+    </Modal>
   );
 };
 

@@ -1,0 +1,245 @@
+@use '../index' as *;
+@use '../styles/variables' as vars;
+
+.profile {
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: slideUpFade 0.5s ease forwards;
+
+  &__content {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 2rem;
+    align-items: start;
+
+    @media (max-width: 968px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  &__card {
+    background: vars.$bg-card;
+    border: 1px solid vars.$glass-border;
+    border-radius: vars.$radius-lg;
+    overflow: hidden;
+    position: relative;
+    box-shadow: vars.$shadow;
+
+    &--hero {
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top right, rgba(vars.$primary, 0.05), transparent),
+                  vars.$bg-card;
+    }
+  }
+
+  &__avatar-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1.5rem;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 2px solid vars.$primary;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: pulse 3s infinite;
+    }
+  }
+
+  &__avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: lighten(vars.$bg-card, 5%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 700;
+    color: vars.$primary;
+    border: 4px solid vars.$bg-card;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: vars.$text-main;
+  }
+
+  &__email {
+    font-size: 0.875rem;
+    color: vars.$text-muted;
+    margin-bottom: 2rem;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  &__stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  &__stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid vars.$glass-border;
+    border-radius: vars.$radius;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: vars.$transition;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: rgba(vars.$primary, 0.3);
+    }
+
+    &-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: vars.$text-muted;
+    }
+
+    &-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: vars.$text-main;
+
+      span {
+        font-size: 0.875rem;
+        color: vars.$text-muted;
+        margin-left: 0.25rem;
+      }
+    }
+  }
+
+  &__section {
+    &-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: vars.$primary;
+
+      svg { opacity: 0.8; }
+    }
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+
+    &-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: vars.$text-muted;
+      }
+    }
+
+    &-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 1rem;
+      margin-top: 1rem;
+      border-top: 1px solid vars.$glass-border;
+    }
+  }
+
+  &__progress-highlight {
+    background: linear-gradient(135deg, rgba(vars.$primary, 0.1), rgba(vars.$bg-card, 0.5));
+    border: 1px solid rgba(vars.$primary, 0.2);
+    border-radius: vars.$radius-lg;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    &-icon {
+      width: 54px;
+      height: 54px;
+      background: vars.$primary;
+      color: #000;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 16px rgba(vars.$primary, 0.2);
+      flex-shrink: 0;
+    }
+
+    &-content {
+      flex: 1;
+
+      h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+
+      p {
+        font-size: 0.875rem;
+        color: vars.$text-muted;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.05); opacity: 0.1; }
+  100% { transform: scale(1); opacity: 0.3; }
+}
+
+@keyframes slideUpFade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
