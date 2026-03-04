@@ -1,0 +1,125 @@
+@use 'variables' as *;
+
+// ─── Responsive ─────────────────────────────────────────────────────
+@mixin sm { @media (max-width: $bp-sm) { @content; } }
+@mixin md { @media (max-width: $bp-md) { @content; } }
+@mixin lg { @media (max-width: $bp-lg) { @content; } }
+
+// ─── Glassmorphism Card ─────────────────────────────────────────────
+@mixin glass-card {
+  background: $bg-card;
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  transition: $transition;
+}
+
+@mixin glass-card-hover {
+  transform: translateY(-4px);
+  border-color: rgba(175, 255, 0, 0.25);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(175, 255, 0, 0.1),
+    0 4px 20px rgba(175, 255, 0, 0.08);
+}
+
+// ─── Glow Effects ───────────────────────────────────────────────────
+@mixin glow($color: $primary) {
+  box-shadow: 0 0 20px rgba($color, 0.3), 0 0 40px rgba($color, 0.15);
+}
+
+@mixin text-glow($color: $primary) {
+  text-shadow: 0 0 20px rgba($color, 0.5);
+}
+
+// ─── Flex Utilities ─────────────────────────────────────────────────
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+// ─── Truncate Text ──────────────────────────────────────────────────
+@mixin truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ─── Input Base ─────────────────────────────────────────────────────
+@mixin input-base {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: $glass;
+  border: 1.5px solid $glass-border;
+  border-radius: $radius-sm;
+  color: $text-main;
+  font-family: $font-base;
+  font-size: $font-size-base;
+  transition: $transition;
+  outline: none;
+  
+  &::placeholder {
+    color: $text-dim;
+  }
+  
+  &:hover {
+    border-color: $glass-border-hover;
+  }
+  
+  &:focus {
+    border-color: $primary;
+    background: rgba(175, 255, 0, 0.03);
+    box-shadow: 0 0 0 3px rgba(175, 255, 0, 0.08);
+  }
+}
+
+// ─── Scrollbar Custom ───────────────────────────────────────────────
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $glass-border-hover;
+    border-radius: 2px;
+  }
+}
+
+// ─── Auth Background ────────────────────────────────────────────────
+@mixin auth-bg {
+  min-height: 100vh;
+  background: $bg-dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(175, 255, 0, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(0, 229, 255, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+}
+
+// ─── Page Entrance Animation ────────────────────────────────────────
+@mixin animate-in($delay: 0s) {
+  animation: fadeInUp 0.4s ease-out $delay both;
+}

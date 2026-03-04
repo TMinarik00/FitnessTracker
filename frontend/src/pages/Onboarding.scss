@@ -1,0 +1,202 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+@use './Login.scss';
+
+.onboarding-page {
+  @include auth-bg;
+  padding: $space-md;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: $space-xl;
+  padding-bottom: $space-xl;
+  overflow: auto;
+}
+
+.onboarding-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 580px;
+  background: $bg-card;
+  border: 1px solid $glass-border;
+  border-radius: $radius-xl;
+  padding: $space-xl * 1.5;
+  box-shadow: $shadow-lg;
+  @include flex-col;
+  gap: $space-xl;
+  margin: auto;
+
+  @include sm {
+    padding: $space-xl;
+    border-radius: $radius-lg;
+  }
+
+  &__header {
+    @include flex-col;
+    gap: $space-sm;
+  }
+}
+
+// Stepper
+.onboarding__stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: $space-sm 0;
+}
+
+.onboarding__step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: $space-sm;
+  font-size: $font-size-xs;
+  color: $text-dim;
+  transition: $transition;
+
+  &:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: $glass-border;
+    margin: 0 $space-sm;
+    transition: $transition;
+  }
+
+  &--done {
+    color: $primary;
+
+    &::after { background: $primary !important; }
+
+    .onboarding__step-dot {
+      background: $primary;
+      color: #000;
+      border-color: $primary;
+    }
+  }
+
+  &--active {
+    color: $text-main;
+
+    .onboarding__step-dot {
+      border-color: $primary;
+      color: $primary;
+      box-shadow: 0 0 0 3px rgba(175, 255, 0, 0.15);
+    }
+
+    .onboarding__step-label {
+      color: $text-main;
+      font-weight: 600;
+    }
+  }
+}
+
+.onboarding__step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid $glass-border;
+  @include flex-center;
+  font-size: $font-size-xs;
+  font-weight: 700;
+  color: $text-muted;
+  flex-shrink: 0;
+  transition: $transition;
+}
+
+.onboarding__step-label {
+  @include truncate;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: $text-muted;
+
+  @include sm { display: none; }
+}
+
+// Fields
+.onboarding__fields {
+  @include flex-col;
+  gap: $space-md;
+}
+
+.onboarding__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-md;
+
+  @include sm { grid-template-columns: 1fr; }
+}
+
+.onboarding__step-desc {
+  font-size: $font-size-sm;
+  color: $text-muted;
+  margin-bottom: $space-xs;
+}
+
+// Goal cards
+.onboarding__goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+
+  @include sm { grid-template-columns: 1fr; }
+}
+
+.onboarding__goal-card {
+  position: relative;
+  cursor: pointer;
+
+  input { position: absolute; opacity: 0; pointer-events: none; }
+
+  input:checked + .onboarding__goal-content {
+    border-color: $primary;
+    background: rgba(175, 255, 0, 0.08);
+    box-shadow: 0 0 0 1px rgba(175, 255, 0, 0.2);
+
+    .onboarding__goal-label { color: $primary; }
+  }
+}
+
+.onboarding__goal-content {
+  @include flex-col;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  padding: $space-md;
+  border: 1.5px solid $glass-border;
+  border-radius: $radius-sm;
+  text-align: center;
+  transition: $transition;
+  background: $glass;
+
+  &:hover {
+    border-color: $glass-border-hover;
+    background: $glass-hover;
+  }
+}
+
+.onboarding__goal-label {
+  font-size: $font-size-base;
+  font-weight: 700;
+  color: $text-main;
+  transition: $transition-fast;
+}
+
+.onboarding__goal-desc {
+  font-size: $font-size-xs;
+  color: $text-muted;
+}
+
+.onboarding__error {
+  font-size: $font-size-xs;
+  color: $danger;
+}
+
+// Nav
+.onboarding__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: $space-md;
+  gap: $space-sm;
+}

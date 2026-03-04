@@ -1,0 +1,99 @@
+@use '../index' as *;
+@use '../styles/variables' as vars;
+
+.training-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    
+    &-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: vars.$primary;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  &__exercises {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__exercise-row {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid vars.$glass-border;
+    border-radius: vars.$radius-sm;
+    padding: 1.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+    transition: vars.$transition-fast;
+
+    &:hover {
+      border-color: rgba(vars.$primary, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+      
+      & > *:first-child { grid-column: span 2; } // Exercise name full width on mobile
+      & > *:last-child { position: absolute; top: 0.5rem; right: 0.5rem; }
+    }
+  }
+
+  &__remove-btn {
+    color: vars.$danger;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+
+    &:hover {
+      background: rgba(vars.$danger, 0.1);
+      transform: scale(1.1);
+    }
+  }
+
+  &__add-exercise {
+    margin-top: 0.5rem;
+    border-style: dashed !important;
+    background: transparent !important;
+    color: vars.$text-muted !important;
+    
+    &:hover {
+      border-style: solid !important;
+      color: vars.$primary !important;
+      border-color: vars.$primary !important;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+}
+
+// Custom autocomplete-like style for the exercise select if needed
+.exercise-select-wrap {
+    position: relative;
+}

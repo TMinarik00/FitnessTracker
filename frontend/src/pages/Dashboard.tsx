@@ -1,54 +1,43 @@
 // frontend/src/pages/Dashboard.tsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  FitnessCenter,
-  Restaurant,
-  History,
-  TrendingUp,
-} from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { trainingAPI, mealAPI } from '../services/api';
 import { TrainingLog, Meal } from '../types';
-import { Container, Grid } from '../components/Grid';
+import { Container, Grid, PageHeader } from '../components/Grid';
 import { Card, CardContent, CardHeader } from '../components/Card';
 import { Button } from '../components/Button';
-import '../components/common.css';
+import { Spinner } from '../components/Spinner';
+import './Dashboard.scss';
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [recentTrainings, setRecentTrainings] = useState<TrainingLog[]>([]);
   const [recentMeals, setRecentMeals] = useState<Meal[]>([]);
-  const [dailyStats, setDailyStats] = useState({
-    mealCount: 0,
-    trainingCount: 0
-  });
+  const [dailyStats, setDailyStats] = useState({ mealCount: 0, trainingCount: 0 });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
+  useEffect(() => { loadDashboardData(); }, []);
 
   const loadDashboardData = async () => {
     try {
       const today = new Date().toISOString().split('T')[0];
-      const [trainingsResponse, mealsRecentResponse, mealsTodayResponse] = await Promise.all([
+      const [trainingsRes, mealsRecentRes, mealsTodayRes] = await Promise.all([
         trainingAPI.getHistory({ limit: 3 }),
         mealAPI.getAll({ limit: 3 }),
         mealAPI.getAll({ startDate: today, endDate: today }),
       ]);
-
-      setRecentTrainings(trainingsResponse.data);
-      setRecentMeals(mealsRecentResponse.data.meals || []);
+      setRecentTrainings(trainingsRes.data);
+      setRecentMeals(mealsRecentRes.data.meals || []);
       setDailyStats({
-        mealCount: mealsTodayResponse.data.meals?.length || 0,
-        trainingCount: trainingsResponse.data.filter((t: any) =>
+        mealCount: mealsTodayRes.data.meals?.length || 0,
+        trainingCount: trainingsRes.data.filter((t: any) =>
           new Date(t.completedAt).toISOString().split('T')[0] === today
-        ).length || 0
+        ).length || 0,
       });
-    } catch (error) {
-      console.error('Failed to load dashboard data:', error);
+    } catch (err) {
+      console.error('Failed to load dashboard data:', err);
     } finally {
       setLoading(false);
     }
@@ -56,129 +45,132 @@ const Dashboard: React.FC = () => {
 
   const getCalorieGoal = () => {
     if (!user?.profile) return 2000;
-
     const { weight, height, age, gender, activityLevel, fitnessGoal } = user.profile;
-
     let bmr = 10 * weight + 6.25 * height - 5 * age;
-    if (gender === 'male') bmr += 5;
-    else bmr -= 161;
-
-    const activityMultipliers = {
-      sedentary: 1.2,
-      light: 1.375,
-      moderate: 1.55,
-      very_active: 1.725,
-    };
-
-    let tdee = bmr * (activityMultipliers[activityLevel as keyof typeof activityMultipliers] || 1.2);
-
+    bmr += gender === 'male' ? 5 : -161;
+    const mults: Record<string, number> = { sedentary: 1.2, light: 1.375, moderate: 1.55, very_active: 1.725 };
+    let tdee = bmr * (mults[activityLevel] || 1.2);
     if (fitnessGoal === 'cutting') tdee -= 500;
     else if (fitnessGoal === 'bulking') tdee += 500;
-
     return Math.round(tdee);
   };
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--primary)' }}>
-        <h2 className="typography-h2">Loading your progress...</h2>
-      </div>
-    );
-  }
+  if (loading) return <Spinner fullPage label="Loading your progress..." />;
+
+  const greeting = () => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
 
   return (
-    <Container className="dashboard-page" style={{ paddingTop: '2rem', paddingBottom: '4rem' }}>
-      <header style={{ marginBottom: '3rem' }}>
-        <h1 className="typography-h1">
-          Welcome back, <span style={{ color: 'var(--primary)' }}>{user?.name || user?.email.split('@')[0]}</span>!
-        </h1>
-        <p className="typography-body">Here's what's happening with your fitness journey today.</p>
-      </header>
+    <Container className="dashboard animate-in">
+      {/* Welcome */}
+      <div className="dashboard__welcome">
+        <div className="dashboard__welcome-text">
+          <h1>{greeting()}, <span className="dashboard__name">{user?.name || user?.email?.split('@')[0]}</span> 👋</h1>
+          <p>Here's your fitness snapshot for today.</p>
+        </div>
+        <Button onClick={() => navigate('/trainings')} size="sm">
+          + Log Workout
+        </Button>
+      </div>
 
-      <Grid cols={4}>
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <FitnessCenter style={{ color: 'var(--primary)' }} />
-              <span className="typography-h2" style={{ margin: 0 }}>Trainings</span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="typography-stat">{dailyStats.trainingCount}</div>
-            <p className="typography-body">Workouts today</p>
-          </CardContent>
+      {/* Stat Cards */}
+      <Grid cols={4} className="dashboard__stats">
+        <Card variant="stat">
+          <div className="card__icon card__icon--primary">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4" />
+            </svg>
+          </div>
+          <div className="card__stat">{dailyStats.trainingCount}</div>
+          <div className="card__label">Workouts today</div>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Restaurant style={{ color: 'var(--secondary)' }} />
-              <span className="typography-h2" style={{ margin: 0 }}>Meals</span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="typography-stat" style={{ color: 'var(--secondary)' }}>{dailyStats.mealCount}</div>
-            <p className="typography-body">Logged today</p>
-          </CardContent>
+        <Card variant="stat">
+          <div className="card__icon card__icon--secondary">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" />
+            </svg>
+          </div>
+          <div className="card__stat" style={{ color: 'var(--secondary)' }}>{dailyStats.mealCount}</div>
+          <div className="card__label">Meals logged</div>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <TrendingUp style={{ color: 'var(--primary)' }} />
-              <span className="typography-h2" style={{ margin: 0 }}>Daily Goal</span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="typography-stat">{getCalorieGoal()}</div>
-            <p className="typography-body">Calories target</p>
-          </CardContent>
+        <Card variant="stat">
+          <div className="card__icon card__icon--primary">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+              <polyline points="17 6 23 6 23 12" />
+            </svg>
+          </div>
+          <div className="card__stat">{getCalorieGoal()}</div>
+          <div className="card__label">Calorie target</div>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <History style={{ color: 'var(--text-muted)' }} />
-              <span className="typography-h2" style={{ margin: 0 }}>Activity</span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="typography-stat" style={{ color: 'var(--text-main)' }}>{recentTrainings.length + recentMeals.length}</div>
-            <p className="typography-body">Recent items</p>
-          </CardContent>
+        <Card variant="stat">
+          <div className="card__icon card__icon--muted">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div className="card__stat" style={{ color: 'var(--text-main)' }}>
+            {recentTrainings.length + recentMeals.length}
+          </div>
+          <div className="card__label">Recent items</div>
         </Card>
       </Grid>
 
-      <section style={{ marginTop: '3rem' }}>
-        <h2 className="typography-h2">Quick Actions</h2>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <Button onClick={() => navigate('/trainings')} startIcon={<FitnessCenter />}>
+      {/* Quick Actions */}
+      <div className="dashboard__actions">
+        <h2 className="dashboard__section-title">Quick Actions</h2>
+        <div className="dashboard__action-btns">
+          <Button onClick={() => navigate('/trainings')} startIcon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4" /></svg>
+          }>
             Log Training
           </Button>
-          <Button variant="secondary" onClick={() => navigate('/meals')} startIcon={<Restaurant />}>
+          <Button variant="secondary" onClick={() => navigate('/meals')} startIcon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" /></svg>
+          }>
             Log Meal
           </Button>
-          <Button variant="secondary" onClick={() => navigate('/history')}>
+          <Button variant="secondary" onClick={() => navigate('/history')} startIcon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          }>
             View History
           </Button>
         </div>
-      </section>
+      </div>
 
-      <Grid cols={2} style={{ marginTop: '3rem' }}>
+      {/* Recent activity */}
+      <Grid cols={2} className="dashboard__recent">
         <Card>
           <CardHeader>
-            <h2 className="typography-h2">Recent Trainings</h2>
+            <h2>Recent Trainings</h2>
           </CardHeader>
           <CardContent>
             {recentTrainings.length === 0 ? (
-              <p className="typography-body">No recent trainings logged yet.</p>
+              <div className="dashboard__empty">
+                <div className="dashboard__empty-icon">🏋️</div>
+                <p>No recent trainings.<br />Time to hit the gym!</p>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/trainings')}>
+                  Create Training
+                </Button>
+              </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="dashboard__list">
                 {recentTrainings.map((log) => (
-                  <div key={log.id} style={{ padding: '1rem', background: 'var(--glass)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--primary)' }}>{log.training?.name || 'Strength Training'}</div>
-                    <div className="typography-body" style={{ fontSize: '0.9rem' }}>
-                      {new Date(log.completedAt).toLocaleDateString()} • {log.duration || '0'} min
+                  <div key={log.id} className="dashboard__list-item">
+                    <div className="dashboard__list-dot dashboard__list-dot--primary" />
+                    <div className="dashboard__list-info">
+                      <div className="dashboard__list-name">{log.training?.name || 'Strength Training'}</div>
+                      <div className="dashboard__list-meta">
+                        {new Date(log.completedAt).toLocaleDateString()} • {log.duration || '0'} min
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -189,18 +181,27 @@ const Dashboard: React.FC = () => {
 
         <Card>
           <CardHeader>
-            <h2 className="typography-h2">Today's Meals</h2>
+            <h2>Today's Meals</h2>
           </CardHeader>
           <CardContent>
             {recentMeals.length === 0 ? (
-              <p className="typography-body">No meals logged today.</p>
+              <div className="dashboard__empty">
+                <div className="dashboard__empty-icon">🥗</div>
+                <p>No meals logged yet.<br />Fuel your gains!</p>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/meals')}>
+                  Log Meal
+                </Button>
+              </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="dashboard__list">
                 {recentMeals.map((meal) => (
-                  <div key={meal.id} style={{ padding: '1rem', background: 'var(--glass)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--secondary)' }}>{meal.name}</div>
-                    <div className="typography-body" style={{ fontSize: '0.9rem' }}>
-                      {meal.calories} kcal • {new Date(meal.eatenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  <div key={meal.id} className="dashboard__list-item">
+                    <div className="dashboard__list-dot dashboard__list-dot--secondary" />
+                    <div className="dashboard__list-info">
+                      <div className="dashboard__list-name">{meal.name}</div>
+                      <div className="dashboard__list-meta">
+                        {meal.calories} kcal • {new Date(meal.eatenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
                     </div>
                   </div>
                 ))}

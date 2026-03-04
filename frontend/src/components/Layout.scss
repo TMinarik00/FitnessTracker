@@ -1,0 +1,382 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ─── Layout Shell ─────────────────────────────────────────────────
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: $bg-dark;
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────
+.sidebar {
+  width: $sidebar-width;
+  min-height: 100vh;
+  background: $bg-card;
+  border-right: 1px solid $glass-border;
+  @include flex-col;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Logo
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: $space-lg $space-lg 1.25rem;
+    border-bottom: 1px solid $glass-border;
+  }
+
+  &__logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-sm;
+    background: $primary;
+    color: #000;
+    @include flex-center;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(175, 255, 0, 0.3);
+  }
+
+  &__logo-text {
+    font-size: $font-size-xl;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: $text-main;
+    background: linear-gradient(135deg, $text-main, $primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  // Nav
+  &__nav {
+    flex: 1;
+    padding: $space-md 0.75rem;
+    @include flex-col;
+    gap: 0.25rem;
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+
+  &__nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem $space-md;
+    border-radius: $radius-sm;
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: $font-base;
+    width: 100%;
+    text-align: left;
+    position: relative;
+
+    &:hover {
+      background: $glass;
+      color: $text-main;
+    }
+
+    &--active {
+      background: rgba(175, 255, 0, 0.10);
+      color: $primary;
+
+      .sidebar__nav-icon { color: $primary; }
+    }
+  }
+
+  &__nav-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    transition: $transition;
+  }
+
+  &__nav-text { flex: 1; }
+
+  &__nav-indicator {
+    width: 6px;
+    height: 6px;
+    background: $primary;
+    border-radius: 50%;
+    box-shadow: 0 0 8px $primary-glow;
+  }
+
+  // Footer
+  &__footer {
+    padding: $space-md 0.75rem;
+    border-top: 1px solid $glass-border;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    transition: $transition;
+    padding: $space-xs;
+    margin-left: -$space-xs;
+    border-radius: $radius-sm;
+
+    &:hover {
+      background: $glass;
+      
+      .sidebar__avatar {
+        box-shadow: 0 0 0 2px $primary;
+      }
+    }
+  }
+
+  &__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, $secondary);
+    color: #000;
+    font-weight: 700;
+    font-size: $font-size-sm;
+    @include flex-center;
+    flex-shrink: 0;
+    transition: $transition;
+  }
+
+  &__user-info { min-width: 0; }
+
+  &__user-name {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $text-main;
+    @include truncate;
+  }
+
+  &__user-email {
+    font-size: $font-size-xs;
+    color: $text-muted;
+    @include truncate;
+  }
+
+  &__logout {
+    width: 34px;
+    height: 34px;
+    border-radius: $radius-xs;
+    border: 1px solid $glass-border;
+    background: transparent;
+    color: $text-muted;
+    @include flex-center;
+    cursor: pointer;
+    transition: $transition;
+    flex-shrink: 0;
+
+    &:hover {
+      background: rgba(255, 50, 50, 0.1);
+      border-color: rgba(255, 50, 50, 0.4);
+      color: $danger;
+    }
+  }
+}
+
+// Mobile overlay
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 199;
+}
+
+// ─── Main Content ──────────────────────────────────────────────────
+.layout__main {
+  flex: 1;
+  @include flex-col;
+  margin-left: $sidebar-width;
+  min-width: 0;
+}
+
+// ─── Topbar (Minimalist Floating) ──────────────────────────────────
+.topbar {
+  position: fixed;
+  top: $space-lg;
+  right: $space-lg;
+  left: $space-lg; // Spread across the top
+  z-index: 1000;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between; // Space between burger and profile
+  align-items: flex-start;
+  padding: 0;
+  background: transparent;
+  border: none;
+  height: auto;
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    pointer-events: auto;
+    width: 100%; // Ensure it fills the topbar container
+    justify-content: space-between; // Distribute elements
+  }
+
+  &__menu-btn {
+    display: none; // Hidden on desktop
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $glass;
+    backdrop-filter: blur(8px);
+    border: 1px solid $glass-border;
+    color: $text-main;
+    @include flex-center;
+    cursor: pointer;
+    transition: $transition;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+    &:hover {
+      background: $glass-hover;
+      transform: translateY(-2px);
+      color: $primary;
+      border-color: $primary;
+    }
+
+    @include md {
+      display: flex;
+    }
+  }
+
+  &__profile-wrapper { position: relative; }
+
+  &__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, $secondary);
+    color: #000;
+    font-weight: 700;
+    font-size: $font-size-sm;
+    @include flex-center;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: $transition;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+
+    &:hover, &--active {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px $primary, 0 12px 40px rgba(0, 0, 0, 0.5);
+      border-color: transparent;
+    }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: 0;
+    width: 240px;
+    background: rgba($bg-card, 0.9);
+    backdrop-filter: blur(20px);
+    border: 1px solid $glass-border;
+    border-radius: $radius;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__dropdown-header { padding: $space-md; }
+
+  &__dropdown-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  &__dropdown-email {
+    font-size: $font-size-xs;
+    color: $text-muted;
+    @include truncate;
+    margin-top: 0.2rem;
+  }
+
+  &__dropdown-divider {
+    height: 1px;
+    background: $glass-border;
+  }
+
+  &__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.875rem $space-md;
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    font-size: $font-size-sm;
+    font-family: $font-base;
+    cursor: pointer;
+    transition: $transition;
+    text-align: left;
+
+    svg {
+      transition: $transition;
+      opacity: 0.7;
+    }
+
+    &:hover {
+      background: $glass;
+      color: $text-main;
+
+      svg {
+        color: $primary;
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+
+    &--danger:hover {
+      background: rgba(255, 50, 50, 0.1);
+      color: $danger;
+      svg { color: $danger; }
+    }
+  }
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// ─── Page Content ──────────────────────────────────────────────────
+.layout__content {
+  flex: 1;
+  padding: $space-xl;
+  overflow-y: auto;
+  @include custom-scrollbar;
+  padding-top: $space-xl;
+}
+
+// ─── Responsive ────────────────────────────────────────────────────
+@include md {
+  .sidebar {
+    transform: translateX(-100%);
+    width: $sidebar-width;
+
+    &--open { transform: translateX(0); }
+  }
+
+  .layout__main { margin-left: 0; }
+
+  .layout__content { padding: $space-md; }
+}

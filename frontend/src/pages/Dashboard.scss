@@ -1,0 +1,137 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.dashboard {
+  padding-top: $space-xl;
+  padding-bottom: $space-2xl * 1.5;
+
+  // Welcome
+  &__welcome {
+    @include flex-between;
+    margin-bottom: $space-xl * 1.5;
+    gap: $space-md;
+    flex-wrap: wrap;
+
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      color: $text-main;
+      letter-spacing: -0.04em;
+      margin-bottom: $space-xs;
+    }
+
+    p {
+      color: $text-muted;
+      font-size: $font-size-sm;
+    }
+  }
+
+  &__name {
+    color: $primary;
+  }
+
+  // Stats grid
+  &__stats {
+    margin-bottom: $space-2xl;
+  }
+
+  // Actions
+  &__actions {
+    margin-bottom: $space-2xl;
+  }
+
+  &__section-title {
+    font-size: $font-size-base;
+    font-weight: 700;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+    margin-bottom: $space-md;
+  }
+
+  &__action-btns {
+    display: flex;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  // Recent lists
+  &__recent {
+    h2 {
+      font-size: $font-size-lg;
+      font-weight: 700;
+      color: $text-main;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+  }
+
+  &__list {
+    @include flex-col;
+    gap: $space-sm;
+  }
+
+  &__list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    padding: $space-sm;
+    border-radius: $radius-sm;
+    transition: $transition-fast;
+
+    &:hover {
+      background: $glass;
+    }
+  }
+
+  &__list-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+
+    &--primary {
+      background: $primary;
+      box-shadow: 0 0 8px $primary-glow;
+    }
+
+    &--secondary {
+      background: $secondary;
+      box-shadow: 0 0 8px $secondary-glow;
+    }
+  }
+
+  &__list-name {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $text-main;
+  }
+
+  &__list-meta {
+    font-size: $font-size-xs;
+    color: $text-muted;
+    margin-top: 2px;
+  }
+
+  // Empty state
+  &__empty {
+    @include flex-col;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-xl 0;
+    text-align: center;
+
+    p {
+      color: $text-muted;
+      font-size: $font-size-sm;
+      line-height: 1.6;
+    }
+  }
+
+  &__empty-icon {
+    font-size: 2.5rem;
+    opacity: 0.5;
+  }
+}

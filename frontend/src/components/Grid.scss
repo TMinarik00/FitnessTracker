@@ -1,0 +1,89 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.grid {
+  display: grid;
+  gap: $space-lg;
+
+  &--cols-4 { grid-template-columns: repeat(4, 1fr); }
+  &--cols-3 { grid-template-columns: repeat(3, 1fr); }
+  &--cols-2 { grid-template-columns: repeat(2, 1fr); }
+  &--cols-1 { grid-template-columns: 1fr; }
+
+  @include lg {
+    &--cols-4 { grid-template-columns: repeat(2, 1fr); }
+    &--cols-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @include md {
+    &--cols-4,
+    &--cols-3,
+    &--cols-2 { grid-template-columns: 1fr; }
+  }
+
+  &--auto {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $space-xl $space-xl $space-2xl;
+
+  @include md {
+    padding: $space-lg $space-md;
+  }
+}
+
+.page-header {
+  @include flex-between;
+  margin-bottom: $space-xl;
+  flex-wrap: wrap;
+  gap: $space-md;
+
+  &__title-group {
+    @include flex-col;
+    gap: $space-xs;
+  }
+
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: 800;
+    color: $text-main;
+    letter-spacing: -0.03em;
+  }
+
+  &__subtitle {
+    font-size: $font-size-sm;
+    color: $text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+.section {
+  margin-top: $space-2xl;
+
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: 700;
+    color: $text-main;
+    margin-bottom: $space-lg;
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: $glass-border;
+      margin-left: $space-sm;
+    }
+  }
+}
